@@ -1,121 +1,162 @@
-import { useMemo } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useConvexAuth } from "convex/react";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, FileText, Languages, BookOpen, Crown } from "lucide-react";
 import { api } from "@convex/_generated/api";
-import { DailyVerseCard } from "@/components/home/DailyVerseCard";
-import { WeeklySummaryCard } from "@/components/home/WeeklySummaryCard";
-import { StreakDisplay } from "@/components/progress/StreakDisplay";
 import { Button } from "@/components/ui/button";
-import { useAppContext } from "@/contexts/AppContext";
-import { t } from "@/lib/i18n";
-
+import { Card, CardContent } from "@/components/ui/card";
+import { DailyVerseCard } from "@/components/home/DailyVerseCard";
+import { motion } from "framer-motion";
 export function HomePage() {
   const navigate = useNavigate();
-  const { language } = useAppContext();
   const { isAuthenticated } = useConvexAuth();
   const dailyVerse = useQuery(api.content.getDailyVerse);
   const book = useQuery(
     api.content.getBook,
     dailyVerse?.bookId ? { bookId: dailyVerse.bookId } : "skip",
   );
-  const streak = useQuery(api.userProgress.getReadingStreak, isAuthenticated ? {} : "skip");
-  const textConfig = useQuery(api.content.getTextConfig);
-
-  const verseReference = dailyVerse
-    ? `${book?.name ?? dailyVerse.bookId} ${dailyVerse.chapterNumber}:${dailyVerse.verseNumber}`
-    : "";
-
-  const heroTitle = useMemo(() => {
-    if (textConfig?.textName) return textConfig.textName;
-    return "Sacred Reading";
-  }, [textConfig]);
-
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-10 pt-8 sm:px-6 lg:px-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Daily Practice</p>
-          <h1 className="text-3xl font-display font-bold text-foreground sm:text-4xl">{heroTitle}</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            A calm space for reading, reflection, and guided study.
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => navigate("/ai-chat")}
-        >
-          <Sparkles className="mr-2 h-4 w-4" />
-          {t(language, "aiChat")}
-        </Button>
-      </header>
-
-      <DailyVerseCard
-        verse={
-          dailyVerse
-            ? {
-                bookId: book?.name ?? dailyVerse.bookId,
-                chapterNumber: dailyVerse.chapterNumber,
-                verseNumber: dailyVerse.verseNumber,
-                verseText: dailyVerse.verseText,
-              }
-            : null
-        }
-        onReadContext={() =>
-          dailyVerse
-            ? navigate(`/read/${dailyVerse.bookId}/${dailyVerse.chapterNumber}`)
-            : navigate("/read")
-        }
-        onShare={async () => {
-          if (!dailyVerse) return;
-          const shareText = `[${verseReference}]\n"${dailyVerse.verseText}"`;
-          if (navigator.share) {
-            await navigator.share({ text: shareText });
-          } else {
-            await navigator.clipboard.writeText(shareText);
-          }
-        }}
-        onAskAi={() => {
-          if (!dailyVerse) return;
-          navigate("/ai-chat", { state: { seed: verseReference } });
-        }}
-        onReflection={() => {
-          if (!dailyVerse) return;
-          navigate("/reflection", { state: { verseReference, verseText: dailyVerse.verseText } });
-        }}
-      />
-
-      <WeeklySummaryCard />
-
-      <div className="grid gap-4 md:grid-cols-[1.2fr,1fr]">
-        <div className="rounded-3xl border border-border/60 bg-background/90 p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-foreground">Today&apos;s focus</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Continue your reading plan or explore a guided study to stay consistent.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={() => navigate("/plans")}>Explore reading plans</Button>
-            <Button variant="secondary" onClick={() => navigate("/read")}
-            >
-              Open reader
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="py-8 md:py-10 lg:py-12 space-y-16">
+        {/* Hero Section */}
+        <header className="relative py-12 text-center space-y-6">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest border border-primary/20"
+          >
+            <Crown className="w-3 h-3" />
+            Bilingo Studio Elite
+          </motion.div>
+          <motion.h1 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1 }}
+            className="text-5xl md:text-7xl font-display font-bold tracking-tight"
+          >
+            Sacred Texts in <span className="text-gradient-terracotta">Wolof & Spanish</span>
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="max-w-2xl mx-auto text-lg text-muted-foreground leading-relaxed"
+          >
+            Experience the divine word through powerful AI-driven bilingual translations. 
+            Create, study, and export perfectly formatted PDF documents.
+          </motion.p>
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="flex justify-center gap-4 pt-4"
+          >
+            <Button size="lg" className="rounded-2xl px-8 h-14 text-lg" onClick={() => navigate("/pdf-studio")}>
+              Launch PDF Studio
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+            <Button size="lg" variant="outline" className="rounded-2xl px-8 h-14 text-lg" onClick={() => navigate("/read")}>
+              Open Reader
+            </Button>
+          </motion.div>
+        </header>
+        {/* Feature Cards Grid */}
+        <section className="grid md:grid-cols-2 gap-8">
+          <motion.div 
+            whileHover={{ y: -5 }}
+            className="glass-card group cursor-pointer p-8 relative overflow-hidden"
+            onClick={() => navigate("/pdf-studio")}
+          >
+            <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+              <FileText className="w-32 h-32" />
+            </div>
+            <div className="relative space-y-4">
+              <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                <Languages className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl font-bold font-display">Bilingual PDF Studio</h2>
+              <p className="text-muted-foreground">
+                Generate professional side-by-side Wolof-Spanish documents for study circles or personal growth.
+              </p>
+              <div className="flex items-center text-primary font-bold text-sm gap-2">
+                Start Exporting <ArrowRight className="w-4 h-4" />
+              </div>
+            </div>
+          </motion.div>
+          <motion.div 
+            whileHover={{ y: -5 }}
+            className="glass-card group cursor-pointer p-8 relative overflow-hidden"
+            onClick={() => navigate("/ai-chat")}
+          >
+            <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+              <Sparkles className="w-32 h-32" />
+            </div>
+            <div className="relative space-y-4">
+              <div className="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center text-accent">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <h2 className="text-2xl font-bold font-display">Elite AI Coach</h2>
+              <p className="text-muted-foreground">
+                Deeper linguistic and spiritual insights provided by advanced AI specialized in West African contexts.
+              </p>
+              <div className="flex items-center text-accent font-bold text-sm gap-2">
+                Ask a Question <ArrowRight className="w-4 h-4" />
+              </div>
+            </div>
+          </motion.div>
+        </section>
+        {/* Daily Insight Section */}
+        <section className="space-y-8">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <BookOpen className="w-4 h-4" />
+              Daily Insight
+            </h3>
+            <Button variant="ghost" className="text-primary font-bold" onClick={() => navigate("/read")}>
+              View All Readings
             </Button>
           </div>
-        </div>
-        <div className="space-y-4">
-          <StreakDisplay currentStreak={streak?.currentStreak ?? 0} bestStreak={streak?.bestStreak ?? 0} />
-          <div className="rounded-2xl border border-border/60 bg-muted/40 p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Quick Actions</p>
-                <p className="text-sm text-foreground">Jump into study tools</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" onClick={() => navigate("/search")}>Search passages</Button>
-              <Button size="sm" variant="secondary" onClick={() => navigate("/favorites")}>Favorites</Button>
-              <Button size="sm" variant="secondary" onClick={() => navigate("/quizzes")}>Quizzes</Button>
-            </div>
+          <DailyVerseCard
+            verse={
+              dailyVerse
+                ? {
+                    bookId: book?.name ?? dailyVerse.bookId,
+                    chapterNumber: dailyVerse.chapterNumber,
+                    verseNumber: dailyVerse.verseNumber,
+                    verseText: dailyVerse.verseText,
+                  }
+                : null
+            }
+            onReadContext={() =>
+              dailyVerse
+                ? navigate(`/read/${dailyVerse.bookId}/${dailyVerse.chapterNumber}`)
+                : navigate("/read")
+            }
+            onShare={async () => {
+              if (!dailyVerse) return;
+              const shareText = `"${dailyVerse.verseText}"`;
+              if (navigator.share) await navigator.share({ text: shareText });
+              else await navigator.clipboard.writeText(shareText);
+            }}
+            onAskAi={() => dailyVerse && navigate("/ai-chat", { state: { seed: dailyVerse.verseText } })}
+            onReflection={() => dailyVerse && navigate("/reflection")}
+          />
+        </section>
+        {/* Footer/CTA */}
+        <footer className="glass-card bg-primary text-primary-foreground p-12 text-center space-y-6">
+          <h2 className="text-3xl font-display font-bold">Deepen Your Study Today</h2>
+          <p className="max-w-lg mx-auto opacity-80">
+            Join thousands of scholars and practitioners using Bilingo to bridge spiritual traditions and local languages.
+          </p>
+          <div className="flex justify-center gap-4">
+            <Button variant="secondary" className="rounded-xl h-12" onClick={() => navigate("/plans")}>
+              Browse Reading Plans
+            </Button>
+            <Button variant="outline" className="rounded-xl h-12 border-white/20 hover:bg-white/10" onClick={() => navigate("/settings")}>
+              Account Settings
+            </Button>
           </div>
-        </div>
+        </footer>
       </div>
     </div>
   );

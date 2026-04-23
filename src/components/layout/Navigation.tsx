@@ -1,12 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { BookOpen, Home, Search, Sparkles, Heart, Calendar, Settings, Feather } from "lucide-react";
+import { BookOpen, Home, Search, Sparkles, Heart, Calendar, Settings, Feather, FileText } from "lucide-react";
 import { useAppContext } from "@/contexts/AppContext";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-
 const navItems = [
   { to: "/", labelKey: "home", icon: Home, end: true },
   { to: "/read", labelKey: "read", icon: BookOpen },
+  { to: "/pdf-studio", labelKey: "pdfStudio", icon: FileText },
   { to: "/search", labelKey: "search", icon: Search },
   { to: "/ai-chat", labelKey: "aiChat", icon: Sparkles },
   { to: "/reflection", labelKey: "aiReflection", icon: Feather },

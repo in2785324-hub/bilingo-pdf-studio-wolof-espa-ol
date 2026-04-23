@@ -46,6 +46,13 @@ export const translations: Record<string, Record<string, string>> = {
     onboardingSlide2Desc: "Ask questions, get reflections, and AI-powered explanations to guide your spiritual growth.",
     onboardingSlide3Title: "Plans and progress",
     onboardingSlide3Desc: "Follow reading plans, take quizzes, track your streak, and see your weekly summary.",
+    pdfStudio: "PDF Studio",
+    translateToWolof: "Translate to Wolof",
+    translateToSpanish: "Translate to Spanish",
+    exportPdf: "Export PDF",
+    generateTranslation: "Generate Translation",
+    studioDescription: "Create beautiful bilingual PDF documents from sacred texts.",
+    selectTargetLanguage: "Select Language",
   },
 };
 

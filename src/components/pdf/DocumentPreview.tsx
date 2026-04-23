@@ -4,30 +4,20 @@ interface Verse {
   verseNumber: number;
   text: string;
 }
-export type DocumentLayoutType = "side-by-side" | "interlinear" | "single-column";
 interface DocumentPreviewProps {
   originalVerses: Verse[];
   translatedVerses: string[];
   title: string;
   subtitle?: string;
   targetLanguage: string;
-  layoutType?: DocumentLayoutType;
-  fontSize?: "sm" | "md" | "lg";
 }
 export function DocumentPreview({
   originalVerses,
   translatedVerses,
   title,
   subtitle,
-  targetLanguage,
-  layoutType = "side-by-side",
-  fontSize = "md"
+  targetLanguage
 }: DocumentPreviewProps) {
-  const fontClass = {
-    sm: "text-xs",
-    md: "text-sm",
-    lg: "text-base"
-  }[fontSize];
   return (
     <div className="flex flex-col items-center w-full">
       <div className={cn(
@@ -38,64 +28,31 @@ export function DocumentPreview({
         <header className="text-center border-b pb-6 space-y-2 border-black/10">
           <h1 className="text-3xl font-bold font-display uppercase tracking-widest">{title}</h1>
           {subtitle && <p className="text-lg italic opacity-80">{subtitle}</p>}
-          <div className="flex justify-between text-[10px] font-sans font-bold uppercase mt-4 px-4 opacity-40">
+          <div className="flex justify-between text-xs font-sans font-bold uppercase mt-4 px-4">
             <span>Original Text</span>
             <span>{targetLanguage} Translation</span>
           </div>
         </header>
         {/* Content */}
-        <main className={cn(
-          "flex-1",
-          layoutType === "side-by-side" ? "space-y-6" : "space-y-8"
-        )}>
-          {originalVerses.map((verse, index) => {
-            const translation = translatedVerses[index];
-            if (layoutType === "side-by-side") {
-              return (
-                <div key={verse.verseNumber} className="grid grid-cols-2 gap-8 relative group min-h-[1.5rem]">
-                  <div className="absolute left-1/2 -translate-x-1/2 top-0 text-[9px] font-sans font-bold opacity-30 flex items-center justify-center h-full">
-                    {verse.verseNumber}
-                  </div>
-                  <div className={cn(fontClass, "pr-4 leading-relaxed text-right border-r border-black/5")}>
-                    {verse.text}
-                  </div>
-                  <div className={cn(fontClass, "pl-4 leading-relaxed text-left text-primary/90")}>
-                    {translation || <span className="animate-pulse bg-gray-100 block h-4 w-full rounded" />}
-                  </div>
-                </div>
-              );
-            }
-            if (layoutType === "interlinear") {
-              return (
-                <div key={verse.verseNumber} className="space-y-2 relative pl-8">
-                  <div className="absolute left-0 top-1 text-[10px] font-sans font-bold opacity-30">
-                    {verse.verseNumber}
-                  </div>
-                  <div className={cn(fontClass, "leading-relaxed font-semibold opacity-70")}>
-                    {verse.text}
-                  </div>
-                  <div className={cn(fontClass, "leading-relaxed text-primary italic")}>
-                    {translation || <span className="animate-pulse bg-gray-100 inline-block h-4 w-24 rounded" />}
-                  </div>
-                </div>
-              );
-            }
-            // Single Column
-            return (
-              <div key={verse.verseNumber} className="space-y-4 border-l-2 border-primary/10 pl-6 relative">
-                <div className="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-primary" />
-                <div className="space-y-1">
-                  <span className="text-[10px] font-sans font-bold opacity-40 uppercase">Verse {verse.verseNumber}</span>
-                  <p className={cn(fontClass, "leading-relaxed")}>{verse.text}</p>
-                </div>
-                <div className="bg-primary/5 p-4 rounded-lg">
-                   <p className={cn(fontClass, "leading-relaxed text-primary/80")}>
-                    {translation || "Translating..."}
-                   </p>
-                </div>
+        <main className="flex-1 space-y-6">
+          {originalVerses.map((verse, index) => (
+            <div key={verse.verseNumber} className="grid grid-cols-2 gap-8 relative group">
+              {/* Verse Number Column */}
+              <div className="absolute left-1/2 -translate-x-1/2 top-0 text-[10px] font-sans font-bold opacity-30 flex items-center justify-center h-full">
+                {verse.verseNumber}
               </div>
-            );
-          })}
+              {/* Original Verse */}
+              <div className="pr-4 text-sm leading-relaxed text-right border-r border-black/5">
+                {verse.text}
+              </div>
+              {/* Translated Verse */}
+              <div className="pl-4 text-sm leading-relaxed text-left text-primary/90">
+                {translatedVerses[index] || (
+                  <span className="animate-pulse bg-gray-100 block h-4 w-full rounded" />
+                )}
+              </div>
+            </div>
+          ))}
         </main>
         {/* Footer */}
         <footer className="text-center mt-auto pt-4 border-t border-black/10">
