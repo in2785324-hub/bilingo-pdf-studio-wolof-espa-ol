@@ -17,15 +17,15 @@ import { SearchPage } from "@/pages/SearchPage";
 import { AIChatPage } from "@/pages/AIChatPage";
 import { AIReflectionPage } from "@/pages/AIReflectionPage";
 import { FavoritesPage } from "@/pages/FavoritesPage";
-import { ReadingPlansPage } from "@/pages/ReadingPlansPage";import { ReadingPlanDetailPage } from "@/pages/ReadingPlanDetailPage";
+import { ReadingPlansPage } from "@/pages/ReadingPlansPage";
+import { ReadingPlanDetailPage } from "@/pages/ReadingPlanDetailPage";
 import { QuizzesPage } from "@/pages/QuizzesPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { PdfStudioPage } from "@/pages/PdfStudioPage";
+import { SharedDocumentPage } from "@/pages/SharedDocumentPage";
 import "@/index.css";
 enableMapSet();
-
 const queryClient = new QueryClient();
-
 function RootLayout() {
   return (
     <AppLayout>
@@ -33,7 +33,6 @@ function RootLayout() {
     </AppLayout>
   );
 }
-
 const router = createBrowserRouter([
   {
     path: "/",
@@ -52,10 +51,10 @@ const router = createBrowserRouter([
       { path: "quizzes", element: <QuizzesPage /> },
       { path: "settings", element: <SettingsPage /> },
       { path: "pdf-studio", element: <PdfStudioPage /> },
+      { path: "share/:docId", element: <SharedDocumentPage /> },
     ],
   },
 ]);
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

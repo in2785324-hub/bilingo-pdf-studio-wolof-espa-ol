@@ -1,5 +1,4 @@
 export type Language = string;
-
 export const translations: Record<string, Record<string, string>> = {
   en: {
     home: "Home",
@@ -53,15 +52,20 @@ export const translations: Record<string, Record<string, string>> = {
     generateTranslation: "Generate Translation",
     studioDescription: "Create beautiful bilingual PDF documents from sacred texts.",
     selectTargetLanguage: "Select Language",
+    saveToCloud: "Save to Cloud",
+    shareDocument: "Share Document",
+    myDocuments: "My Documents",
+    deleteDocument: "Delete Document",
+    documentSaved: "Document saved to cloud!",
+    copyLink: "Copy Share Link",
+    noDocumentsFound: "No saved documents found.",
   },
 };
-
 export function detectLanguage(): string {
   if (typeof navigator === "undefined") return "en";
   const browserLang = navigator.language.split("-")[0];
   return translations[browserLang] ? browserLang : "en";
 }
-
 export function t(lang: string, key: string, params?: Record<string, string | number>): string {
   let text = translations[lang]?.[key] ?? translations.en?.[key] ?? key;
   if (params) {
@@ -71,7 +75,6 @@ export function t(lang: string, key: string, params?: Record<string, string | nu
   }
   return text;
 }
-
 export function addLanguage(code: string, strings: Record<string, string>) {
   translations[code] = strings;
 }

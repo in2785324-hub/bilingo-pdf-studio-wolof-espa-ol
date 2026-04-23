@@ -1,21 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { useQuery, useAction } from "convex/react";
+import { useQuery, useAction, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { FileText, Languages, Download, Sparkles, Loader2, Type, Layout } from "lucide-react";
+import { FileText, Languages, Download, Sparkles, Loader2, Type, Layout, CloudUpload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DocumentPreview, type DocumentLayoutType } from "@/components/pdf/DocumentPreview";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 export function PdfStudioPage() {
   const location = useLocation();
   const routeState = location.state as { bookId?: string; chapterNumber?: number } | null;
+  const { isAuthenticated } = useConvexAuth();
   const [selectedBookId, setSelectedBookId] = useState<string>("");
   const [selectedChapter, setSelectedChapter] = useState<string>("");
   const [targetLang, setTargetLang] = useState<"Wolof" | "Spanish">("Wolof");
   const [layoutType, setLayoutType] = useState<DocumentLayoutType>("side-by-side");
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">("md");
   const [isTranslating, setIsTranslating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [translations, setTranslations] = useState<string[]>([]);
   const books = useQuery(api.content.listBooks);
   const verses = useQuery(
@@ -23,6 +26,7 @@ export function PdfStudioPage() {
     selectedBookId && selectedChapter ? { bookId: selectedBookId, chapterNumber: parseInt(selectedChapter) } : "skip"
   );
   const translateVerses = useAction(api.pdfTranslation.translateVerses);
+  const saveDocument = useMutation(api.documents.saveDocument);
   useEffect(() => {
     if (routeState?.bookId) setSelectedBookId(routeState.bookId);
     if (routeState?.chapterNumber) setSelectedChapter(routeState.chapterNumber.toString());
@@ -47,6 +51,43 @@ export function PdfStudioPage() {
       setIsTranslating(false);
     }
   };
+  const handleSaveToCloud = async () => {
+    if (!isAuthenticated) {
+      toast.error("Please sign in to save documents to the cloud.");
+      return;
+    }
+    if (translations.length === 0) {
+      toast.error("Generate translations before saving.");
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const selectedBook = books?.find(b => b.bookId === selectedBookId);
+      const docId = await saveDocument({
+        title: `${selectedBook?.name || "Text"} - Chapter ${selectedChapter}`,
+        bookId: selectedBookId,
+        chapterNumber: parseInt(selectedChapter),
+        targetLanguage: targetLang,
+        layoutType,
+        fontSize,
+        translations
+      });
+      const shareUrl = `${window.location.origin}/share/${docId}`;
+      toast.success("Document saved to cloud!", {
+        action: {
+          label: "Copy Share Link",
+          onClick: () => {
+            navigator.clipboard.writeText(shareUrl);
+            toast.success("Link copied!");
+          }
+        }
+      });
+    } catch (error) {
+      toast.error("Failed to save document.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
   const handleExport = () => {
     window.print();
   };
@@ -65,9 +106,17 @@ export function PdfStudioPage() {
               Transform sacred texts into beautiful, print-ready bilingual documents.
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button
-              size="lg"
+              variant="outline"
+              onClick={handleSaveToCloud}
+              disabled={translations.length === 0 || isSaving}
+              className="rounded-2xl border-accent text-accent hover:bg-accent hover:text-white"
+            >
+              {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CloudUpload className="mr-2 h-4 w-4" />}
+              Save to Cloud
+            </Button>
+            <Button
               onClick={handleTranslate}
               disabled={!verses || isTranslating}
               className="rounded-2xl"
@@ -76,7 +125,6 @@ export function PdfStudioPage() {
               Generate Translation
             </Button>
             <Button
-              size="lg"
               variant="outline"
               onClick={handleExport}
               disabled={translations.length === 0}
@@ -88,10 +136,8 @@ export function PdfStudioPage() {
           </div>
         </header>
         <div className="grid grid-cols-12 gap-8 items-start">
-          {/* Controls Sidebar */}
           <aside className="col-span-12 lg:col-span-4 space-y-6 print-hidden sticky top-8">
             <div className="glass-card p-6 space-y-8">
-              {/* Content Selection */}
               <div className="space-y-4">
                 <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
                   <FileText className="w-3 h-3" /> Source Content
@@ -123,7 +169,6 @@ export function PdfStudioPage() {
                   </Select>
                 </div>
               </div>
-              {/* Translation Selection */}
               <div className="space-y-4">
                 <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
                   <Languages className="w-3 h-3" /> Target Translation
@@ -141,7 +186,6 @@ export function PdfStudioPage() {
                   ))}
                 </div>
               </div>
-              {/* Layout Customization */}
               <div className="space-y-4">
                 <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
                   <Layout className="w-3 h-3" /> Document Layout
@@ -157,7 +201,6 @@ export function PdfStudioPage() {
                   </SelectContent>
                 </Select>
               </div>
-              {/* Typography Customization */}
               <div className="space-y-4">
                 <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
                   <Type className="w-3 h-3" /> Text Size
@@ -186,7 +229,6 @@ export function PdfStudioPage() {
               </div>
             </div>
           </aside>
-          {/* Document Preview Area */}
           <section className="col-span-12 lg:col-span-8 flex flex-col items-center bg-muted/30 p-8 rounded-[3rem] min-h-[1000px] print:bg-white print:p-0">
             {selectedBookId && selectedChapter && verses ? (
               <DocumentPreview

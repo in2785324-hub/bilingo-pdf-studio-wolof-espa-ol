@@ -1,8 +1,6 @@
-
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { authTables } from "@convex-dev/auth/server";
-
 const applicationTables = {
   files: defineTable({
     userId: v.id("users"),
@@ -15,7 +13,6 @@ const applicationTables = {
   })
     .index("by_userId_uploadedAt", ["userId", "uploadedAt"])
     .index("by_userId_storageId", ["userId", "storageId"]),
-
   textConfig: defineTable({
     textName: v.string(),
     language: v.string(),
@@ -50,7 +47,6 @@ const applicationTables = {
     .index("by_bookId_chapter_verse", ["bookId", "chapterNumber", "verseNumber"])
     .index("by_bookId_chapter", ["bookId", "chapterNumber"])
     .searchIndex("search_text", { searchField: "text" }),
-
   highlights: defineTable({
     userId: v.id("users"),
     bookId: v.string(),
@@ -96,7 +92,6 @@ const applicationTables = {
     spiritualGoals: v.array(v.string()),
     notificationsEnabled: v.boolean(),
   }).index("by_userId", ["userId"]),
-
   chatThreads: defineTable({
     userId: v.id("users"),
     title: v.string(),
@@ -133,7 +128,6 @@ const applicationTables = {
     .index("by_userId_month_feature", ["userId", "month", "featureType"])
     .index("by_userId_usedAt", ["userId", "usedAt"])
     .index("by_anonymousId_month_feature", ["anonymousId", "month", "featureType"]),
-
   readingPlans: defineTable({
     planId: v.string(),
     name: v.string(),
@@ -169,7 +163,6 @@ const applicationTables = {
   })
     .index("by_userId", ["userId"])
     .index("by_userId_planId", ["userId", "planId"]),
-
   quizzes: defineTable({
     quizId: v.string(),
     planId: v.optional(v.string()),
@@ -209,8 +202,18 @@ const applicationTables = {
   })
     .index("by_userId", ["userId"])
     .index("by_userId_readAt", ["userId", "readAt"]),
+  savedDocuments: defineTable({
+    userId: v.id("users"),
+    title: v.string(),
+    bookId: v.string(),
+    chapterNumber: v.number(),
+    targetLanguage: v.union(v.literal("Wolof"), v.literal("Spanish")),
+    layoutType: v.string(),
+    fontSize: v.string(),
+    translations: v.array(v.string()),
+    createdAt: v.number(),
+  }).index("by_userId", ["userId"]),
 };
-
 export default defineSchema({
   ...authTables,
   ...applicationTables,
