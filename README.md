@@ -1,6 +1,6 @@
 # Sacred Reading
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/in2785324-hub/bilingo-pdf-studio-wolof-espa-ol)
 
 A modern, mobile-first app for reading sacred texts with AI-powered insights, reading plans, progress tracking, and social features. Built for spiritual growth with highlights, bookmarks, quizzes, and personalized reflections.
 
@@ -79,7 +79,7 @@ A modern, mobile-first app for reading sacred texts with AI-powered insights, re
 ## ☁️ Deployment
 
 1. **Cloudflare Workers** (one-click):
-   [cloudflarebutton]
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/in2785324-hub/bilingo-pdf-studio-wolof-espa-ol)
 
 2. **Manual Deploy**:
    ```bash
