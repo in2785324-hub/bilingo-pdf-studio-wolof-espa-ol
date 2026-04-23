@@ -4,7 +4,7 @@
  */
  {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "andromo-religious-reference",
+	"name": "bilingo-pdf-studio-zpv-tm3c7m-7kpn7kxm9k",
 	"main": "worker/index.ts",
 	"compatibility_date": "2025-04-24",
 	"assets": {
