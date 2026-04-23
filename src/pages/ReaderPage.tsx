@@ -14,9 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useAiUsage } from "@/hooks/use-ai-usage";
 import { useAppContext } from "@/contexts/AppContext";
-
 const highlightColors = ["yellow", "green", "blue", "pink"];
-
 type LocalHighlight = {
   bookId: string;
   chapterNumber: number;
@@ -24,7 +22,6 @@ type LocalHighlight = {
   color: string;
   createdAt: number;
 };
-
 type LocalBookmark = {
   bookId: string;
   chapterNumber: number;
@@ -33,7 +30,6 @@ type LocalBookmark = {
   note?: string;
   createdAt: number;
 };
-
 type LocalNote = {
   bookId: string;
   chapterNumber: number;
@@ -42,7 +38,6 @@ type LocalNote = {
   createdAt: number;
   updatedAt: number;
 };
-
 export function ReaderPage() {
   const { bookId: paramBookId, chapterNumber: paramChapter } = useParams();
   const navigate = useNavigate();
@@ -54,12 +49,10 @@ export function ReaderPage() {
   const [selectedChapter, setSelectedChapter] = useState<number | null>(
     paramChapter ? Number(paramChapter) : null,
   );
-
   const verses = useQuery(
     api.content.listVerses,
     selectedBookId && selectedChapter ? { bookId: selectedBookId, chapterNumber: selectedChapter } : "skip",
   );
-
   const highlights = useQuery(
     api.userProgress.listHighlights,
     isAuthenticated && selectedBookId && selectedChapter
@@ -74,7 +67,6 @@ export function ReaderPage() {
     api.userProgress.listNotes,
     isAuthenticated && selectedBookId ? { bookId: selectedBookId } : "skip",
   );
-
   const toggleHighlight = useMutation(api.userProgress.toggleHighlight);
   const addBookmark = useMutation(api.userProgress.addBookmark);
   const removeBookmark = useMutation(api.userProgress.removeBookmark);
@@ -83,7 +75,6 @@ export function ReaderPage() {
   const recordReadingDay = useMutation(api.userProgress.recordReadingDay);
   const recordChapterRead = useMutation(api.weeklySummary.recordChapterRead);
   const explainPassage = useAction(api.aiFeatures.explainPassage);
-
   const [localHighlights, setLocalHighlights] = useLocalStorage<LocalHighlight[]>(
     "religious-highlights",
     [],
@@ -96,24 +87,20 @@ export function ReaderPage() {
     "religious-notes",
     [],
   );
-
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
   const [activeVerse, setActiveVerse] = useState<Verse | null>(null);
   const [explanationOpen, setExplanationOpen] = useState(false);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [milestone, setMilestone] = useState<number | null>(null);
-
   useEffect(() => {
     if (paramBookId) setSelectedBookId(paramBookId);
     if (paramChapter) setSelectedChapter(Number(paramChapter));
   }, [paramBookId, paramChapter]);
-
   useEffect(() => {
     if (!selectedBookId || !selectedChapter) return;
     navigate(`/read/${selectedBookId}/${selectedChapter}`, { replace: true });
   }, [selectedBookId, selectedChapter, navigate]);
-
   useEffect(() => {
     if (!selectedBookId || !selectedChapter || !isAuthenticated) return;
     void recordReadingDay().then((result) => {
@@ -122,12 +109,10 @@ export function ReaderPage() {
       }
     });
   }, [selectedBookId, selectedChapter, isAuthenticated, recordReadingDay]);
-
   useEffect(() => {
     if (!selectedBookId || !selectedChapter || !isAuthenticated) return;
     void recordChapterRead({ bookId: selectedBookId, chapterNumber: selectedChapter });
   }, [selectedBookId, selectedChapter, isAuthenticated, recordChapterRead]);
-
   const highlightMap = useMemo(() => {
     const map = new Map<number, string>();
     if (isAuthenticated) {
@@ -139,7 +124,6 @@ export function ReaderPage() {
     }
     return map;
   }, [highlights, localHighlights, isAuthenticated, selectedBookId, selectedChapter]);
-
   const bookmarkSet = useMemo(() => {
     const set = new Set<number>();
     if (isAuthenticated) {
@@ -151,7 +135,6 @@ export function ReaderPage() {
     }
     return set;
   }, [bookmarks, localBookmarks, isAuthenticated, selectedBookId, selectedChapter]);
-
   const noteSet = useMemo(() => {
     const set = new Set<number>();
     if (isAuthenticated) {
@@ -163,9 +146,7 @@ export function ReaderPage() {
     }
     return set;
   }, [notes, localNotes, isAuthenticated, selectedBookId, selectedChapter]);
-
   const selectedBook = books?.find((book) => book.bookId === selectedBookId);
-
   const handleHighlight = async (verse: Verse, color: string) => {
     if (!highlightColors.includes(color)) return;
     if (isAuthenticated) {
@@ -202,7 +183,6 @@ export function ReaderPage() {
       ];
     });
   };
-
   const handleBookmark = async (verse: Verse) => {
     if (isAuthenticated) {
       if (bookmarkSet.has(verse.verseNumber)) {
@@ -243,14 +223,12 @@ export function ReaderPage() {
       ];
     });
   };
-
   const handleCopy = async (verse: Verse) => {
     const reference = `${selectedBook?.name ?? verse.bookId} ${verse.chapterNumber}:${verse.verseNumber}`;
     const formatted = `[${reference}]\n"${verse.text}"`;
     await navigator.clipboard.writeText(formatted);
     toast.success("Copied to clipboard");
   };
-
   const handleShare = async (verse: Verse) => {
     const reference = `${selectedBook?.name ?? verse.bookId} ${verse.chapterNumber}:${verse.verseNumber}`;
     const formatted = `[${reference}]\n"${verse.text}"`;
@@ -261,7 +239,6 @@ export function ReaderPage() {
       toast.success("Copied to clipboard");
     }
   };
-
   const handleNote = (verse: Verse) => {
     setActiveVerse(verse);
     const existing = isAuthenticated
@@ -280,7 +257,6 @@ export function ReaderPage() {
     setNoteDraft(existing ?? "");
     setNoteDialogOpen(true);
   };
-
   const handleSaveNote = async () => {
     if (!activeVerse) return;
     if (isAuthenticated) {
@@ -318,7 +294,6 @@ export function ReaderPage() {
     }
     setNoteDialogOpen(false);
   };
-
   const handleExplain = async (verse: Verse) => {
     setActiveVerse(verse);
     setExplanation(null);
@@ -336,10 +311,13 @@ export function ReaderPage() {
       setExplanation("AI explanation failed. Please try again.");
     }
   };
-
+  const handleStudio = (verse: Verse) => {
+    navigate("/pdf-studio", {
+      state: { bookId: verse.bookId, chapterNumber: verse.chapterNumber }
+    });
+  };
   const hasPrev = Boolean(selectedChapter && selectedChapter > 1);
   const hasNext = Boolean(selectedChapter && selectedBook && selectedChapter < selectedBook.chapterCount);
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-8 sm:px-6 lg:px-8">
       <header className="mb-6">
@@ -349,7 +327,6 @@ export function ReaderPage() {
           Select a book and chapter to begin. Tap verses to highlight or ask for AI insight.
         </p>
       </header>
-
       {books && books.length > 0 ? (
         selectedBookId && selectedChapter && verses ? (
           <ChapterView
@@ -376,6 +353,7 @@ export function ReaderPage() {
                 onShare={() => void handleShare(verse)}
                 onNote={() => handleNote(verse)}
                 onExplain={() => void handleExplain(verse)}
+                onStudio={() => handleStudio(verse)}
               />
             )}
           />
@@ -399,7 +377,6 @@ export function ReaderPage() {
           <Button className="mt-4" onClick={() => navigate("/settings")}>Add content</Button>
         </div>
       )}
-
       <Dialog open={noteDialogOpen} onOpenChange={setNoteDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -416,7 +393,6 @@ export function ReaderPage() {
           </div>
         </DialogContent>
       </Dialog>
-
       <ExplanationDialog
         open={explanationOpen}
         onOpenChange={setExplanationOpen}
@@ -427,7 +403,6 @@ export function ReaderPage() {
         }
         explanation={explanation ?? "Generating explanation..."}
       />
-
       <MilestoneDialog milestone={milestone} onClose={() => setMilestone(null)} />
     </div>
   );

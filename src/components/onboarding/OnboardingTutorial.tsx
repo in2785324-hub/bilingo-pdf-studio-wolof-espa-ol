@@ -10,9 +10,7 @@ import { BookOpen, Sparkles, BookMarked } from "lucide-react";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useAppContext } from "@/contexts/AppContext";
 import { t } from "@/lib/i18n";
-
 const ONBOARDING_STORAGE_KEY = "religious-onboarding-dismissed";
-
 const slides = [
   {
     icon: BookOpen,
@@ -30,22 +28,18 @@ const slides = [
     descKey: "onboardingSlide3Desc",
   },
 ];
-
 type OnboardingTutorialProps = {
   onComplete?: () => void;
 };
-
 export function OnboardingTutorial({ onComplete }: OnboardingTutorialProps) {
   const { language } = useAppContext();
   const [dismissed, setDismissed] = useLocalStorage(ONBOARDING_STORAGE_KEY, false);
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
-
   const handleSkip = useCallback(() => {
     setDismissed(true);
     onComplete?.();
   }, [setDismissed, onComplete]);
-
   const handleGetStarted = useCallback(() => {
     if (current < slides.length - 1 && api) {
       api.scrollNext();
@@ -55,16 +49,15 @@ export function OnboardingTutorial({ onComplete }: OnboardingTutorialProps) {
       onComplete?.();
     }
   }, [current, api, setDismissed, onComplete]);
-
   useEffect(() => {
     if (!api) return;
     const onSelect = () => setCurrent(api.selectedScrollSnap());
     api.on("select", onSelect);
-    return () => api.off("select", onSelect);
+    return () => {
+      api.off("select", onSelect);
+    };
   }, [api]);
-
   if (dismissed) return null;
-
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <div className="absolute right-4 top-4">
@@ -72,7 +65,6 @@ export function OnboardingTutorial({ onComplete }: OnboardingTutorialProps) {
           {t(language, "onboardingSkip")}
         </Button>
       </div>
-
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
         <Carousel
           opts={{ align: "center", loop: false }}
@@ -97,7 +89,6 @@ export function OnboardingTutorial({ onComplete }: OnboardingTutorialProps) {
             ))}
           </CarouselContent>
         </Carousel>
-
         <div className="mt-8 flex gap-2">
           {slides.map((_, i) => (
             <div
@@ -109,7 +100,6 @@ export function OnboardingTutorial({ onComplete }: OnboardingTutorialProps) {
             />
           ))}
         </div>
-
         <Button
           className="mt-8 min-w-40"
           onClick={handleGetStarted}

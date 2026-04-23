@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useQuery, useAction } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { FileText, Languages, Download, Sparkles, Loader2 } from "lucide-react";
+import { FileText, Languages, Download, Sparkles, Loader2, Type, Layout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DocumentPreview } from "@/components/pdf/DocumentPreview";
+import { DocumentPreview, type DocumentLayoutType } from "@/components/pdf/DocumentPreview";
 import { toast } from "sonner";
 export function PdfStudioPage() {
+  const location = useLocation();
+  const routeState = location.state as { bookId?: string; chapterNumber?: number } | null;
   const [selectedBookId, setSelectedBookId] = useState<string>("");
   const [selectedChapter, setSelectedChapter] = useState<string>("");
   const [targetLang, setTargetLang] = useState<"Wolof" | "Spanish">("Wolof");
+  const [layoutType, setLayoutType] = useState<DocumentLayoutType>("side-by-side");
+  const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">("md");
   const [isTranslating, setIsTranslating] = useState(false);
   const [translations, setTranslations] = useState<string[]>([]);
   const books = useQuery(api.content.listBooks);
@@ -18,6 +23,10 @@ export function PdfStudioPage() {
     selectedBookId && selectedChapter ? { bookId: selectedBookId, chapterNumber: parseInt(selectedChapter) } : "skip"
   );
   const translateVerses = useAction(api.pdfTranslation.translateVerses);
+  useEffect(() => {
+    if (routeState?.bookId) setSelectedBookId(routeState.bookId);
+    if (routeState?.chapterNumber) setSelectedChapter(routeState.chapterNumber.toString());
+  }, [routeState]);
   useEffect(() => {
     setTranslations([]);
   }, [selectedBookId, selectedChapter, targetLang]);
@@ -53,23 +62,23 @@ export function PdfStudioPage() {
             </div>
             <h1 className="text-4xl font-bold font-display">Bilingual Workspace</h1>
             <p className="text-muted-foreground max-w-xl">
-              Transform sacred texts into beautiful, side-by-side Wolof or Spanish PDFs.
+              Transform sacred texts into beautiful, print-ready bilingual documents.
             </p>
           </div>
           <div className="flex gap-3">
-            <Button 
-              size="lg" 
-              onClick={handleTranslate} 
+            <Button
+              size="lg"
+              onClick={handleTranslate}
               disabled={!verses || isTranslating}
               className="rounded-2xl"
             >
               {isTranslating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
               Generate Translation
             </Button>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              onClick={handleExport} 
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={handleExport}
               disabled={translations.length === 0}
               className="rounded-2xl border-primary text-primary hover:bg-primary hover:text-white"
             >
@@ -81,9 +90,12 @@ export function PdfStudioPage() {
         <div className="grid grid-cols-12 gap-8 items-start">
           {/* Controls Sidebar */}
           <aside className="col-span-12 lg:col-span-4 space-y-6 print-hidden sticky top-8">
-            <div className="glass-card p-6 space-y-6">
+            <div className="glass-card p-6 space-y-8">
+              {/* Content Selection */}
               <div className="space-y-4">
-                <label className="text-xs font-bold uppercase tracking-widest opacity-60">Source Content</label>
+                <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
+                  <FileText className="w-3 h-3" /> Source Content
+                </label>
                 <div className="grid gap-3">
                   <Select value={selectedBookId} onValueChange={setSelectedBookId}>
                     <SelectTrigger className="bg-secondary/50 border-none h-12 rounded-xl">
@@ -95,8 +107,8 @@ export function PdfStudioPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select 
-                    value={selectedChapter} 
+                  <Select
+                    value={selectedChapter}
                     onValueChange={setSelectedChapter}
                     disabled={!selectedBookId}
                   >
@@ -111,29 +123,65 @@ export function PdfStudioPage() {
                   </Select>
                 </div>
               </div>
+              {/* Translation Selection */}
               <div className="space-y-4">
-                <label className="text-xs font-bold uppercase tracking-widest opacity-60">Target Translation</label>
+                <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
+                  <Languages className="w-3 h-3" /> Target Translation
+                </label>
                 <div className="flex gap-2">
-                  <Button 
-                    variant={targetLang === "Wolof" ? "default" : "secondary"}
-                    className="flex-1 rounded-xl h-12"
-                    onClick={() => setTargetLang("Wolof")}
-                  >
-                    Wolof
-                  </Button>
-                  <Button 
-                    variant={targetLang === "Spanish" ? "default" : "secondary"}
-                    className="flex-1 rounded-xl h-12"
-                    onClick={() => setTargetLang("Spanish")}
-                  >
-                    Spanish
-                  </Button>
+                  {["Wolof", "Spanish"].map((lang) => (
+                    <Button
+                      key={lang}
+                      variant={targetLang === lang ? "default" : "secondary"}
+                      className="flex-1 rounded-xl h-12"
+                      onClick={() => setTargetLang(lang as any)}
+                    >
+                      {lang}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              {/* Layout Customization */}
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
+                  <Layout className="w-3 h-3" /> Document Layout
+                </label>
+                <Select value={layoutType} onValueChange={(v) => setLayoutType(v as DocumentLayoutType)}>
+                  <SelectTrigger className="bg-secondary/50 border-none h-12 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="side-by-side">Side-by-Side</SelectItem>
+                    <SelectItem value="interlinear">Interlinear</SelectItem>
+                    <SelectItem value="single-column">Single Column</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {/* Typography Customization */}
+              <div className="space-y-4">
+                <label className="text-xs font-bold uppercase tracking-widest opacity-60 flex items-center gap-2">
+                  <Type className="w-3 h-3" /> Text Size
+                </label>
+                <div className="flex gap-2">
+                  {["sm", "md", "lg"].map((size) => (
+                    <Button
+                      key={size}
+                      variant={fontSize === size ? "outline" : "secondary"}
+                      className={cn(
+                        "flex-1 rounded-xl h-12 capitalize",
+                        fontSize === size && "border-primary text-primary bg-primary/5"
+                      )}
+                      onClick={() => setFontSize(size as any)}
+                    >
+                      {size}
+                    </Button>
+                  ))}
                 </div>
               </div>
               <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10">
                 <p className="text-xs text-primary/80 leading-relaxed">
-                  <Languages className="w-4 h-4 mb-2" />
-                  Translations are powered by AI. Always verify accuracy for spiritual study.
+                  <Sparkles className="w-4 h-4 mb-2" />
+                  Translations are powered by AI. Exported PDFs follow standardized A4 layout rules.
                 </p>
               </div>
             </div>
@@ -147,11 +195,13 @@ export function PdfStudioPage() {
                 originalVerses={verses.map(v => ({ verseNumber: v.verseNumber, text: v.text }))}
                 translatedVerses={translations}
                 targetLanguage={targetLang}
+                layoutType={layoutType}
+                fontSize={fontSize}
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4 opacity-40 py-48">
                 <FileText className="w-16 h-16" />
-                <p className="font-medium">Select a chapter to begin previewing</p>
+                <p className="font-medium">Select content to begin document preview</p>
               </div>
             )}
           </section>
